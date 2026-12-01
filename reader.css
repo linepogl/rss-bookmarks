@@ -1,0 +1,171 @@
+:root {
+  --bg: #F5F7FA;
+  --text: #222;
+  --muted: #777;
+  --border: #E6E9ED;
+  --accent: #0b63ce;
+  --month: #434A54;
+  --title: #434A54;
+  --link: #4A89DC;
+  --visited: #656D78;
+  --bar-bg: #FFFFFF;
+}
+/* Dark colors: used when the system is dark (unless the toggle chose light),
+   or whenever the toggle chose dark. theme.js sets data-theme on <html>. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #18191b;
+    --text: #e8e8e8;
+    --muted: #9aa0a6;
+    --border: #3a3b3e;
+    --accent: #8ab4f8;
+    --month: var(--muted); /* #434A54 is too dark to read on the dark background */
+    --title: var(--text);
+    --visited: var(--muted); /* #656D78 is too dark to read on the dark background */
+    --bar-bg: #202124;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #18191b;
+  --text: #e8e8e8;
+  --muted: #9aa0a6;
+  --border: #3a3b3e;
+  --accent: #8ab4f8;
+  --month: var(--muted); /* #434A54 is too dark to read on the dark background */
+  --title: var(--text);
+  --visited: var(--muted); /* #656D78 is too dark to read on the dark background */
+  --bar-bg: #202124;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+/* Header bar: fixed at the top. Three columns: the back arrow in the left margin,
+   the title lined up with the article list (900px), and the icons at the right edge. */
+:root { --bar-height: 64px; }
+body { padding-top: var(--bar-height); }
+#bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  height: var(--bar-height);
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 900px) 1fr;
+  align-items: center;
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--border);
+}
+.bar-back { justify-self: end; padding-right: 8px; }
+.bar-title { min-width: 0; padding: 0 16px; }
+#bar h1 {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#bar h1 a { color: inherit; text-decoration: none; }
+#bar h1 a:hover { text-decoration: underline; }
+#corner { justify-self: end; display: flex; gap: 4px; padding: 0 16px; }
+#corner > a, #corner > button {
+  display: flex;
+  padding: 6px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+#corner > a:hover, #corner > button:hover { color: var(--text); background: var(--border); }
+#follow[hidden] { display: none; }
+#theme .sun, #theme.is-dark .moon { display: none; }
+#theme.is-dark .sun { display: block; }
+/* Follow icon: yellow outline when not followed, filled purple when followed
+   (same color on hover; "#corner >" outranks the generic icon hover color). */
+#corner > #follow, #corner > #follow:hover { color: #F6BB42; }
+#corner > #follow.following, #corner > #follow.following:hover { color: #967ADC; }
+#follow.following svg { fill: currentColor; }
+
+/* settings page form */
+h1 { font-size: 28px; margin: 0 0 12px; color: var(--title); }
+h1:empty { display: none; }
+form { display: flex; gap: 6px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
+label { width: 100%; }
+select, button {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+}
+select { flex: 1; min-width: 0; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+
+#all-feeds {
+  display: block;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 18px;
+  text-decoration: none;
+}
+#all-feeds:hover { color: var(--text); }
+
+#status { color: var(--muted); margin: 0 0 8px; }
+#items ul { list-style: none; padding: 0; margin: 0 0 24px; }
+#items h2.month {
+  margin: 48px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--month);
+}
+#items h2.month:first-child { margin-top: 16px; } /* no big gap under the page title */
+#items li { padding: 12px 0; border-bottom: 1px solid var(--border); }
+#items a.article { color: var(--link); font-weight: 600; text-decoration: none; }
+#items a.article:hover { text-decoration: underline; }
+#items a.article.visited { color: var(--visited); font-weight: 400; }
+#items .meta { color: var(--muted); font-size: 13px; }
+#items .meta a.feed { color: inherit; text-decoration: none; }
+#items .meta a.feed:hover { text-decoration: underline; }
+
+/* settings page: bookmarks in the chosen folder */
+#feeds-heading {
+  margin: 32px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--month);
+}
+#feeds-heading:empty { display: none; }
+#feed-list { list-style: none; padding: 0; margin: 0; }
+#feed-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+#feed-list .info { flex: 1; min-width: 0; }
+#feed-list button.unfollow {
+  display: flex;
+  padding: 6px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #967ADC;
+}
+#feed-list button.unfollow:hover { background: var(--border); }
+#feed-list a { color: var(--link); font-weight: 600; text-decoration: none; }
+#feed-list a:hover { text-decoration: underline; }
+#feed-list .status { color: var(--muted); font-size: 13px; }
+#feed-list .status.error { color: #DA4453; }
