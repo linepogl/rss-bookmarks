@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<div class="caption">
+  <h1>Follow with one click</h1>
+  <p>Open any RSS or Atom feed to read it. The bookmark button adds it to your folder.</p>
+</div>
+<div class="window ">
+  <div class="tabs">
+    <div class="tab active"><img src="../app/icons/icon16.png" alt="">Low Tide Notes</div>
+    <div class="tab"><span class="dot"></span>Inbox</div>
+  </div>
+  <div class="toolbar">
+    <div class="nav"><span>←</span><span>→</span><span>↻</span></div>
+    <div class="omnibox">RSS Bookmarks<span class="muted">chrome-extension://…/reader.html?feed=lowtide.example/feed.xml</span></div>
+    <span class="ext-wrap "><img class="ext" src="../app/icons/icon-followed32.png" alt=""></span>
+  </div>
+  <div class="viewport"><iframe src="../app/reader.html?feed=https%3A%2F%2Flowtide.example%2Ffeed.xml#light"></iframe></div>
+</div>
+</body></html>

@@ -1,0 +1,102 @@
+/* Shared look for the store images: a pink canvas (the extension's icon colour),
+   a caption, and a mock browser window that shows the real extension pages in an iframe. */
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; }
+body {
+  width: 1280px;
+  height: 800px;
+  position: relative;
+  font-family: system-ui, sans-serif;
+  color: #fff;
+  background: radial-gradient(circle at 15% 0%, #F7B8DA 0%, #EC87C0 45%, #D46BAA 100%);
+}
+
+.caption { position: absolute; top: 52px; left: 0; right: 0; text-align: center; }
+.caption h1 { margin: 0; font-size: 46px; font-weight: 750; letter-spacing: -0.02em; }
+.caption p { margin: 10px 0 0; font-size: 22px; opacity: 0.92; }
+
+/* ---------- mock browser window ---------- */
+.window {
+  position: absolute;
+  top: 200px;
+  left: 90px;
+  right: 90px;
+  bottom: -12px; /* runs off the bottom edge */
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(90, 20, 60, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  color: #202124;
+}
+.tabs { display: flex; align-items: flex-end; gap: 4px; height: 40px; padding: 0 12px 0 84px; background: #DEE1E6; position: relative; }
+.tabs::before { /* window buttons */
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #FF5F57;
+  box-shadow: 20px 0 #FEBC2E, 40px 0 #28C840;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 220px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  color: #5f6368;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tab.active { background: #fff; border-radius: 9px 9px 0 0; color: #202124; }
+.tab img, .tab .dot { width: 16px; height: 16px; flex: none; }
+.tab .dot { border-radius: 50%; background: #c4c7cc; }
+.toolbar { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 14px; background: #fff; border-bottom: 1px solid #E6E9ED; }
+.nav { display: flex; gap: 16px; color: #5f6368; font-size: 18px; }
+.omnibox {
+  flex: 1;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: #F1F3F4;
+  font-size: 14px;
+  color: #202124;
+}
+.omnibox .muted { color: #80868b; margin-left: 8px; }
+.ext { width: 22px; height: 22px; }
+.ext-wrap { position: relative; display: flex; padding: 4px; border-radius: 50%; }
+.ext-wrap.ring { box-shadow: 0 0 0 3px rgba(246, 187, 66, 0.45); }
+.viewport { flex: 1; position: relative; overflow: hidden; }
+/* The page is drawn at 125% of the viewport size and scaled down, so it looks like a full-size desktop window. */
+.viewport iframe { position: absolute; top: 0; left: 0; width: 125%; height: 125%; border: 0; transform: scale(0.8); transform-origin: 0 0; }
+
+/* dark browser chrome */
+.window.dark { background: #202124; color: #e8eaed; }
+.window.dark .tabs { background: #1F1F1F; }
+.window.dark .tab { color: #9aa0a6; }
+.window.dark .tab.active { background: #35363A; color: #e8eaed; }
+.window.dark .toolbar { background: #35363A; border-bottom-color: #3a3b3e; }
+.window.dark .nav { color: #9aa0a6; }
+.window.dark .omnibox { background: #202124; color: #e8eaed; }
+.window.dark .omnibox .muted { color: #9aa0a6; }
+
+/* speech-bubble callout */
+.callout {
+  position: absolute;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #fff;
+  color: #222;
+  font-size: 17px;
+  line-height: 1.4;
+  box-shadow: 0 12px 32px rgba(90, 20, 60, 0.3);
+}
+.callout b { display: block; font-size: 18px; }

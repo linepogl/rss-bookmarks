@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="scene.css">
+<style>
+  body { width: 1400px; height: 560px; }
+  .pitch { position: absolute; left: 90px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; }
+  .pitch img { width: 84px; height: 84px; border-radius: 18px; box-shadow: 0 10px 28px rgba(90, 20, 60, 0.35); }
+  .pitch h1 { margin: 26px 0 12px; font-size: 54px; font-weight: 750; letter-spacing: -0.02em; }
+  .pitch p { margin: 0; font-size: 23px; line-height: 1.45; opacity: 0.95; }
+  .window { top: 70px; left: 630px; right: -40px; bottom: -12px; }
+</style>
+</head>
+<body>
+  <div class="pitch">
+    <img src="../app/icons/icon128.png" alt="">
+    <h1>RSS Bookmarks</h1>
+    <p>A simple feed reader. The feeds you follow are bookmarks in a folder you choose.</p>
+  </div>
+  <div class="window">
+    <div class="tabs">
+      <div class="tab active"><img src="../app/icons/icon16.png" alt="">RSS Bookmarks</div>
+      <div class="tab"><span class="dot"></span>Inbox</div>
+    </div>
+    <div class="toolbar">
+      <div class="nav"><span>←</span><span>→</span><span>↻</span></div>
+      <div class="omnibox">RSS Bookmarks<span class="muted">chrome-extension://…/reader.html</span></div>
+      <span class="ext-wrap"><img class="ext" src="../app/icons/icon32.png" alt=""></span>
+    </div>
+    <div class="viewport"><iframe src="../app/reader.html#light"></iframe></div>
+  </div>
+</body>
+</html>
