@@ -39,7 +39,7 @@ function renderItems(items) {
       heading.textContent = month;
       container.append(heading);
       if (!byDay) {
-        list = document.createElement("ul");
+        list = document.createElement("ol");
         container.append(list);
       }
     }
@@ -49,7 +49,7 @@ function renderItems(items) {
       const heading = document.createElement("h3");
       heading.className = "day";
       heading.textContent = dayLabel(it.date);
-      list = document.createElement("ul");
+      list = document.createElement("ol");
       container.append(heading, list);
     }
 

@@ -9,6 +9,8 @@
   --link: #4A89DC;
   --visited: #656D78;
   --bar-bg: #FFFFFF;
+  --secondary: #AAB2BD; /* article numbers and meta lines */
+  --secondary-hover: #656D78; /* links in meta lines, on hover */
 }
 /* Dark colors: used when the system is dark (unless the toggle chose light),
    or whenever the toggle chose dark. theme.js sets data-theme on <html>. */
@@ -23,6 +25,8 @@
     --title: var(--text);
     --visited: var(--muted); /* #656D78 is too dark to read on the dark background */
     --bar-bg: #202124;
+    --secondary: var(--muted); /* #AAB2BD would outshine the titles on the dark background */
+    --secondary-hover: var(--text); /* #656D78 is too dark to read on the dark background */
   }
 }
 :root[data-theme="dark"] {
@@ -35,6 +39,8 @@
   --title: var(--text);
   --visited: var(--muted); /* #656D78 is too dark to read on the dark background */
   --bar-bg: #202124;
+  --secondary: var(--muted); /* #AAB2BD would outshine the titles on the dark background */
+  --secondary-hover: var(--text); /* #656D78 is too dark to read on the dark background */
 }
 
 * { box-sizing: border-box; }
@@ -44,10 +50,20 @@ body {
   background: var(--bg);
   color: var(--text);
 }
-main { max-width: 900px; margin: 0 auto; padding: 16px; }
+/* Page layout: a text column at most --text-max wide, centered, with at least --gutter
+   on each side. The left gutter holds the back arrow in the header and the article
+   numbers in the list, so it must be wide enough for "100". The header and main
+   compute the same left edge, so the title lines up with the list at every width. */
+:root {
+  --text-max: 868px;
+  --gutter: 48px;
+  --side: max(var(--gutter), calc((100% - var(--text-max)) / 2));
+}
+main { padding: 16px var(--side); }
 
 /* Header bar: fixed at the top. Three columns: the back arrow in the left margin,
-   the title lined up with the article list (900px), and the icons at the right edge. */
+   the title lined up with the article list, and the icons at the right edge (that
+   column grows if the icons need more room, squeezing the title instead). */
 :root { --bar-height: 64px; }
 body { padding-top: var(--bar-height); }
 #bar {
@@ -58,13 +74,13 @@ body { padding-top: var(--bar-height); }
   z-index: 10;
   height: var(--bar-height);
   display: grid;
-  grid-template-columns: 1fr minmax(0, 900px) 1fr;
+  grid-template-columns: var(--side) minmax(0, 1fr) minmax(var(--side), auto);
   align-items: center;
   background: var(--bar-bg);
   border-bottom: 1px solid var(--border);
 }
 .bar-back { justify-self: end; padding-right: 8px; }
-.bar-title { min-width: 0; padding: 0 16px; }
+.bar-title { min-width: 0; padding-right: 16px; }
 #bar h1 {
   margin: 0;
   white-space: nowrap;
@@ -125,7 +141,20 @@ button:hover { border-color: var(--accent); }
 #all-feeds:hover { color: var(--text); }
 
 #status { color: var(--muted); margin: 0 0 8px; }
-#items ul { list-style: none; padding: 0; margin: 0; }
+/* Numbering restarts at 1 under each month heading and runs on through that month's
+   day lists (a counter reset on the h2 reaches its following siblings).
+   The number hangs in the left margin, outside the column, so titles and meta lines
+   stay aligned with the headings. It ends 0.5em before the text, so "9" and "10" line up. */
+#items ol { list-style: none; padding: 0; margin: 0; }
+#items h2.month { counter-reset: item; }
+#items li { counter-increment: item; position: relative; }
+#items li::before {
+  content: counter(item);
+  position: absolute;
+  right: 100%;
+  padding-right: 0.5em;
+  color: var(--secondary);
+}
 #items h2.month {
   margin: 48px 0 0;
   font-size: 13px;
@@ -146,15 +175,20 @@ button:hover { border-color: var(--accent); }
 #items a.article { color: var(--link); font-weight: 600; text-decoration: none; }
 #items a.article:hover { text-decoration: underline; }
 #items a.article.visited { color: var(--visited); font-weight: 400; }
-#items .meta { color: var(--muted); font-size: 13px; }
+#items .meta { color: var(--secondary); font-size: 13px; }
 #items .meta img.favicon {
-  width: 16px;
-  height: 16px;
-  margin-right: 6px;
-  vertical-align: -3px;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  opacity: 0.4; /* softened to match the light meta text */
 }
+#items .meta a.feed:hover img.favicon { opacity: 1; }
 #items .meta a.feed, #items .meta a.comments { color: inherit; text-decoration: none; }
-#items .meta a.feed:hover, #items .meta a.comments:hover { text-decoration: underline; }
+#items .meta a.feed:hover, #items .meta a.comments:hover {
+  color: var(--secondary-hover);
+  text-decoration: underline;
+}
 
 /* settings page: bookmarks in the chosen folder */
 #feeds-heading {
