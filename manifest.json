@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "A feed reader that uses a bookmarks folder as your subscriptions and spots feeds on the pages you visit.",
   "homepage_url": "https://github.com/linepogl/rss-bookmarks",
-  "permissions": ["bookmarks", "storage", "history"],
+  "permissions": ["bookmarks", "storage", "history", "favicon"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"

@@ -2,39 +2,53 @@ const $ = (sel) => document.querySelector(sel);
 
 // ---------- rendering ----------
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-// "1 Dec 2026", or "1 Dec" within the last 4 months
-// (built by hand: Intl's en-GB gives "Sept" for September).
-function formatDate(d) {
-  if (isNaN(d)) return "";
-  const cutoff = new Date();
-  cutoff.setMonth(cutoff.getMonth() - 4);
-  const dayMonth = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
-  return d >= cutoff ? dayMonth : `${dayMonth} ${d.getFullYear()}`;
-}
-
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 // Heading for an item's month group, e.g. "December 2026".
 function monthLabel(d) {
   return `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-// Items arrive sorted newest first, so each month is one consecutive run.
+// Heading for an item's day group within its month: "Today" or e.g. "Friday, 4 Dec".
+function dayLabel(d) {
+  if (d.toDateString() === new Date().toDateString()) return "Today";
+  return `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+// Items arrive sorted newest first, so each month, and each day within it,
+// is one consecutive run. Only the current month is split into days. Every article
+// also shows its date ("28 Nov", built by hand: Intl's en-GB gives "Sept").
 function renderItems(items) {
   const container = $("#items");
   container.replaceChildren();
+  const thisMonth = monthLabel(new Date());
   let list = null;
   let currentMonth = null;
+  let currentDay = null;
   for (const it of items) {
     const month = monthLabel(it.date);
+    const byDay = month === thisMonth;
     if (month !== currentMonth) {
       currentMonth = month;
+      currentDay = null;
       const heading = document.createElement("h2");
       heading.className = "month";
       heading.textContent = month;
+      container.append(heading);
+      if (!byDay) {
+        list = document.createElement("ul");
+        container.append(list);
+      }
+    }
+    const day = it.date.toDateString();
+    if (byDay && day !== currentDay) {
+      currentDay = day;
+      const heading = document.createElement("h3");
+      heading.className = "day";
+      heading.textContent = dayLabel(it.date);
       list = document.createElement("ul");
       container.append(heading, list);
     }
@@ -52,18 +66,32 @@ function renderItems(items) {
 
     const meta = document.createElement("div");
     meta.className = "meta";
-    // In RSS Bookmarks, the feed name links to that feed's single-feed view.
-    // In the single-feed view it would just repeat the page title, so only the date is shown.
-    const date = formatDate(it.date);
-    if (singleFeed) {
-      meta.textContent = date;
-    } else {
+    // In RSS Bookmarks, the feed name links to that feed's single-feed view; in the
+    // single-feed view it would just repeat the page title.
+    if (!singleFeed) {
       const feedLink = document.createElement("a");
       feedLink.className = "feed";
-      feedLink.textContent = it.feedName;
+      const icon = document.createElement("img");
+      icon.className = "favicon";
+      icon.src = faviconUrl(it.feedUrl);
+      icon.srcset = `${faviconUrl(it.feedUrl, 32)} 2x`;
+      icon.alt = "";
+      icon.onerror = () => icon.remove(); // e.g. "favicon" permission missing
+      feedLink.append(icon, it.feedName);
       feedLink.href = "reader.html?feed=" + encodeURIComponent(it.feedUrl);
       meta.append(feedLink);
-      if (date) meta.append(" · " + date);
+    }
+    if (meta.textContent) meta.append(" · ");
+    meta.append(`${it.date.getDate()} ${MONTHS[it.date.getMonth()]}`);
+    if (it.comments) {
+      const comments = document.createElement("a");
+      comments.className = "comments";
+      comments.textContent = "comments";
+      comments.href = it.comments;
+      comments.target = "_blank";
+      comments.rel = "noopener noreferrer";
+      if (meta.textContent) meta.append(" · ");
+      meta.append(comments);
     }
 
     li.append(a, meta);
@@ -208,7 +236,14 @@ if (singleFeed) {
     if (r?.status === "fulfilled") {
       feedTitle = r.value.title;
       document.title = feedTitle;
-      // The title links to the feed's website when the feed names one.
+      // The feed's icon, then its title, which links to the feed's website when the
+      // feed names one.
+      const icon = document.createElement("img");
+      icon.className = "favicon";
+      icon.src = faviconUrl(singleFeed, 24);
+      icon.srcset = `${faviconUrl(singleFeed, 48)} 2x`;
+      icon.alt = "";
+      icon.onerror = () => icon.remove(); // e.g. "favicon" permission missing
       const site = r.value.site;
       if (site) {
         const a = document.createElement("a");
@@ -216,10 +251,10 @@ if (singleFeed) {
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         a.title = site;
-        a.textContent = feedTitle;
+        a.append(icon, feedTitle);
         $("#feed-title").replaceChildren(a);
       } else {
-        $("#feed-title").textContent = feedTitle;
+        $("#feed-title").replaceChildren(icon, feedTitle);
       }
     }
   });

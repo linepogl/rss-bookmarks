@@ -72,6 +72,12 @@ body { padding-top: var(--bar-height); }
   text-overflow: ellipsis;
 }
 #bar h1 a { color: inherit; text-decoration: none; }
+#bar h1 img.favicon {
+  width: 24px;
+  height: 24px;
+  margin-right: 10px;
+  vertical-align: -3px;
+}
 #bar h1 a:hover { text-decoration: underline; }
 #corner { justify-self: end; display: flex; gap: 4px; padding: 0 16px; }
 #corner > a, #corner > button {
@@ -119,7 +125,7 @@ button:hover { border-color: var(--accent); }
 #all-feeds:hover { color: var(--text); }
 
 #status { color: var(--muted); margin: 0 0 8px; }
-#items ul { list-style: none; padding: 0; margin: 0 0 24px; }
+#items ul { list-style: none; padding: 0; margin: 0; }
 #items h2.month {
   margin: 48px 0 0;
   font-size: 13px;
@@ -129,13 +135,26 @@ button:hover { border-color: var(--accent); }
   color: var(--month);
 }
 #items h2.month:first-child { margin-top: 16px; } /* no big gap under the page title */
+#items h3.day {
+  margin: 32px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+#items h2.month + h3.day { margin-top: 8px; }
 #items li { padding: 12px 0; border-bottom: 1px solid var(--border); }
 #items a.article { color: var(--link); font-weight: 600; text-decoration: none; }
 #items a.article:hover { text-decoration: underline; }
 #items a.article.visited { color: var(--visited); font-weight: 400; }
 #items .meta { color: var(--muted); font-size: 13px; }
-#items .meta a.feed { color: inherit; text-decoration: none; }
-#items .meta a.feed:hover { text-decoration: underline; }
+#items .meta img.favicon {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+}
+#items .meta a.feed, #items .meta a.comments { color: inherit; text-decoration: none; }
+#items .meta a.feed:hover, #items .meta a.comments:hover { text-decoration: underline; }
 
 /* settings page: bookmarks in the chosen folder */
 #feeds-heading {

@@ -10,6 +10,15 @@ function bookmarkName(b) {
   return looksLikeUrl ? "" : title;
 }
 
+// The icon Chrome has stored for a page (the one the bookmarks bar shows), as an image
+// URL. Chrome returns a grey globe when it has none. Needs the "favicon" permission.
+function faviconUrl(pageUrl, size = 16) {
+  const url = new URL(chrome.runtime.getURL("/_favicon/"));
+  url.searchParams.set("pageUrl", pageUrl);
+  url.searchParams.set("size", String(size));
+  return url.href;
+}
+
 // ---------- fetching and parsing feeds (with status recording) ----------
 
 const text = (node, sel) => node.querySelector(sel)?.textContent.trim() ?? "";
@@ -39,6 +48,24 @@ function siteLink(container, feedUrl) {
   return null;
 }
 
+// URL of the item's discussion page: RSS 2.0 <comments>, or an Atom
+// <link rel="replies"> (RFC 4685) that points to a web page rather than a feed.
+// Only un-namespaced <comments> counts: <slash:comments> holds a count, not a URL.
+// Returns null when it's the article itself (e.g. "Ask HN" posts on Hacker News).
+function commentsLink(item, link, feedUrl) {
+  let href = "";
+  if (item.localName === "entry") {
+    const el = [...item.children].find((c) => c.localName === "link" && c.getAttribute("rel") === "replies"
+      && (c.getAttribute("type") ?? "text/html") === "text/html");
+    href = el?.getAttribute("href") ?? "";
+  } else {
+    const el = [...item.children].find((c) => c.localName === "comments" && !c.prefix);
+    href = el?.textContent.trim() ?? "";
+  }
+  const url = href && safeLink(href, feedUrl);
+  return url && url !== link ? url : null;
+}
+
 function parseFeed(xmlText, feedUrl) {
   const xml = new DOMParser().parseFromString(xmlText, "application/xml");
   if (xml.querySelector("parsererror")) throw new Error("Not valid XML");
@@ -48,11 +75,15 @@ function parseFeed(xmlText, feedUrl) {
     return {
       title: text(xml, "channel > title") || feedUrl,
       site: siteLink(xml.querySelector("channel"), feedUrl),
-      items: [...xml.querySelectorAll("item")].map((it) => ({
-        title: text(it, "title") || "(untitled)",
-        link: safeLink(text(it, "link"), feedUrl),
-        date: new Date(text(it, "pubDate") || it.getElementsByTagName("dc:date")[0]?.textContent || NaN),
-      })),
+      items: [...xml.querySelectorAll("item")].map((it) => {
+        const link = safeLink(text(it, "link"), feedUrl);
+        return {
+          title: text(it, "title") || "(untitled)",
+          link,
+          comments: commentsLink(it, link, feedUrl),
+          date: new Date(text(it, "pubDate") || it.getElementsByTagName("dc:date")[0]?.textContent || NaN),
+        };
+      }),
     };
   }
 
@@ -63,9 +94,11 @@ function parseFeed(xmlText, feedUrl) {
       site: siteLink(xml.querySelector("feed"), feedUrl),
       items: [...xml.querySelectorAll("entry")].map((e) => {
         const linkEl = e.querySelector('link[rel="alternate"]') || e.querySelector("link:not([rel])") || e.querySelector("link");
+        const link = safeLink(linkEl?.getAttribute("href") ?? "", feedUrl);
         return {
           title: text(e, "title") || "(untitled)",
-          link: safeLink(linkEl?.getAttribute("href") ?? "", feedUrl),
+          link,
+          comments: commentsLink(e, link, feedUrl),
           date: new Date(text(e, "updated") || text(e, "published") || NaN),
         };
       }),
